@@ -1,0 +1,34 @@
+/* Styles supplémentaires */
+.like-form button {
+    transition: all 0.2s ease;
+}
+
+.comment-section {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Style pour le placeholder des textarea */
+textarea::placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+/* Style pour les images dans les posts */
+.post-image {
+    transition: transform 0.3s ease;
+}
+
+.post-image:hover {
+    transform: scale(1.02);
+}
