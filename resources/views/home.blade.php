@@ -18,17 +18,14 @@
                     
                     <div class="flex justify-around py-4 border-t border-b">
                         <div class="text-center">
-                            <div class="font-bold">{{ auth()->user()->friends()->count() }}</div>
-                            <div class="text-sm text-gray-600">Amis</div>
+                            <div class="font-bold">{{ auth()->user()->getFriendsCount() }}</div> 
+                        <div class="text-sm text-gray-600">Amis</div>
                         </div>
                         <div class="text-center">
                             <div class="font-bold">{{ auth()->user()->posts()->count() }}</div>
                             <div class="text-sm text-gray-600">Publications</div>
                         </div>
-                        <div class="text-center">
-                            <div class="font-bold">{{ auth()->user()->photos_count ?? 0 }}</div>
-                            <div class="text-sm text-gray-600">Photos</div>
-                        </div>
+                       
                     </div>
                     
                     <a href="{{ route('profile') }}" class="mt-4 inline-block text-blue-600 hover:text-blue-700">
@@ -610,4 +607,4 @@
         cursor: not-allowed;
     }
 </style>
-@endpush
+@endpush donnez moi tous le ficier home corriger

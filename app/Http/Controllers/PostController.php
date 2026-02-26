@@ -24,30 +24,26 @@ class PostController extends Controller
         return view('posts.create');
     }
 
-    public function store(Request $request)
+   public function store(Request $request)
 {
     $data = $request->validate([
         'content' => 'required|string|max:5000',
-        'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120', // 5MB max
-        'video' => 'nullable|mimes:mp4,mov,avi,wmv|max:20480', // 20MB max
+        'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+        'video' => 'nullable|mimes:mp4,mov,avi,wmv|max:20480',
         'privacy' => 'in:public,friends,private'
     ]);
 
     $post = new Post();
     $post->user_id = auth()->id();
     $post->content = $data['content'];
-    $post->privacy = $data['privacy'] ?? 'public';
+    $post->privacy = $data['privacy'] ?? 'public'; // Valeur par défaut
 
-    // Upload image
     if ($request->hasFile('image')) {
-        $imagePath = $request->file('image')->store('posts/images', 'public');
-        $post->image = $imagePath;
+        $post->image = $request->file('image')->store('posts/images', 'public');
     }
 
-    // Upload video
     if ($request->hasFile('video')) {
-        $videoPath = $request->file('video')->store('posts/videos', 'public');
-        $post->video = $videoPath;
+        $post->video = $request->file('video')->store('posts/videos', 'public');
     }
 
     $post->save();

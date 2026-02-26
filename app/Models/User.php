@@ -27,6 +27,98 @@ class User extends Authenticatable
         ];
     }
 
+    /**
+     * Récupère les amis (statut accepté dans les deux sens)
+     */
+
+ /**
+ * Récupère le NOMBRE d'amis (des deux côtés)
+ */
+public function friends()
+{
+    return $this->belongsToMany(User::class, 'friends', 'user_id', 'friend_id')
+        ->wherePivot('status', 'accepted')
+        ->withTimestamps();
+}
+
+/**
+ * Récupère la LISTE des amis (des deux côtés)
+ */
+public function getFriendsList()
+{
+    $friends = collect();
+    
+    // Amis où l'utilisateur est user_id
+    $friends1 = Friend::where('user_id', $this->id)
+        ->where('status', 'accepted')
+        ->with('friend')
+        ->get()
+        ->pluck('friend');
+    
+    // Amis où l'utilisateur est friend_id
+    $friends2 = Friend::where('friend_id', $this->id)
+        ->where('status', 'accepted')
+        ->with('user')
+        ->get()
+        ->pluck('user');
+    
+    return $friends1->merge($friends2);
+}
+
+/**
+ * Compte le nombre total d'amis (des deux côtés)
+ */
+public function getFriendsCount()
+{
+    $count = Friend::where(function($q) {
+            $q->where('user_id', $this->id)
+              ->orWhere('friend_id', $this->id);
+        })
+        ->where('status', 'accepted')
+        ->count();
+    
+    return $count;
+}
+ 
+    /**
+ * Récupère tous les amis (des deux côtés)
+ */
+public function getAllFriends()
+{
+    // Amis où l'utilisateur est user_id
+    $asUser = Friend::where('user_id', $this->id)
+        ->where('status', 'accepted')
+        ->with('friend')
+        ->get()
+        ->pluck('friend');
+    
+    // Amis où l'utilisateur est friend_id
+    $asFriend = Friend::where('friend_id', $this->id)
+        ->where('status', 'accepted')
+        ->with('user')
+        ->get()
+        ->pluck('user');
+    
+    return $asUser->merge($asFriend);
+}
+        /**
+     * Récupère les demandes d'amitié reçues
+     */
+    public function friendRequests()
+    {
+        return $this->hasMany(Friend::class, 'friend_id')
+            ->where('status', 'pending');
+    }
+
+    /**
+     * Récupère les demandes d'amitié envoyées
+     */
+    public function sentRequests()
+    {
+        return $this->hasMany(Friend::class, 'user_id')
+            ->where('status', 'pending');
+    }
+
     public function posts()
     {
         return $this->hasMany(Post::class);
@@ -40,24 +132,6 @@ class User extends Authenticatable
     public function likes()
     {
         return $this->hasMany(Like::class);
-    }
-
-    public function friends()
-{
-    return $this->belongsToMany(User::class, 'friends', 'user_id', 'friend_id')
-        ->wherePivot('status', 'accepted')
-        ->withTimestamps();
-}
-    public function friendRequests()
-    {
-        return $this->hasMany(Friend::class, 'friend_id')
-            ->where('status', 'pending');
-    }
-
-    public function sentRequests()
-    {
-        return $this->hasMany(Friend::class, 'user_id')
-            ->where('status', 'pending');
     }
 
     public function conversations()

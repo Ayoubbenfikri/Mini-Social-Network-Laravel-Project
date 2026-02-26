@@ -18,10 +18,10 @@ class Conversation extends Model
                     ->withTimestamps();
     }
 
-    public function messages()
-    {
-        return $this->hasMany(Message::class);
-    }
+   public function messages()
+{
+    return $this->hasMany(Message::class)->orderBy('created_at', 'asc');
+}
 
     public function lastMessage()
     {

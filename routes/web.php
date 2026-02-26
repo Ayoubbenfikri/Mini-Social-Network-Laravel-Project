@@ -7,9 +7,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\FriendController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Storage;
 
-// Route publique pour les fichiers uploadés (en dehors du groupe auth)
+// Route publique pour les fichiers uploadés
 Route::get('/uploads/{path}', function ($path) {
     $fullPath = 'public/' . $path;
     if (!Storage::exists($fullPath)) {
@@ -35,11 +36,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     
     // Profil
-    Route::get('/profile/{user?}', [ProfileController::class, 'show'])->name('profile');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile/{user?}', [ProfileController::class, 'show'])->name('profile');
     Route::post('/profile/update', [ProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/upload-avatar', [ProfileController::class, 'uploadAvatar'])->name('profile.avatar');
     Route::post('/profile/upload-cover', [ProfileController::class, 'uploadCover'])->name('profile.cover');
+    Route::post('/profile/delete-avatar', [ProfileController::class, 'deleteAvatar'])->name('profile.delete-avatar');
+    Route::post('/profile/delete-cover', [ProfileController::class, 'deleteCover'])->name('profile.delete-cover');
     
     // Posts
     Route::resource('posts', PostController::class);
@@ -49,10 +52,12 @@ Route::middleware('auth')->group(function () {
     // Amis
     Route::get('/friends', [FriendController::class, 'index'])->name('friends');
     Route::get('/friends/requests', [FriendController::class, 'requests'])->name('friends.requests');
-    Route::post('/friends/{user}/accept', [FriendController::class, 'accept'])->name('friends.accept');
-    Route::delete('/friends/{user}/remove', [FriendController::class, 'remove'])->name('friends.remove');
     Route::post('/friends/{user}/add', [FriendController::class, 'add'])->name('friends.add');
+    Route::post('/friends/{user}/accept', [FriendController::class, 'accept'])->name('friends.accept');
     Route::post('/friends/{user}/reject', [FriendController::class, 'reject'])->name('friends.reject');
+    Route::delete('/friends/{user}/remove', [FriendController::class, 'remove'])->name('friends.remove');
+
+
 
 
     // Chat
@@ -61,4 +66,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat/{conversation}/send', [ChatController::class, 'send'])->name('chat.send');
     Route::get('/chat/{user}/start', [ChatController::class, 'start'])->name('chat.start');
     Route::get('/chat/{conversation}/messages', [ChatController::class, 'getNewMessages'])->name('chat.messages');
+    
+
+    // Recherche
+    Route::get('/search', [SearchController::class, 'index'])->name('search');
+    Route::get('/search/ajax', [SearchController::class, 'ajax'])->name('search.ajax');
 });
