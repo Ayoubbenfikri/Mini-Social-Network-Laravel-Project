@@ -7,52 +7,55 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Colonne de gauche : Profil et suggestions -->
         <div class="lg:col-span-1">
-            <!-- Carte profil -->
-            <div class="bg-white rounded-lg shadow p-6 sticky top-20">
+            <!-- Carte profil avec animation fadeInLeft -->
+            <div class="bg-white rounded-lg shadow-sm p-6 sticky top-20 animate-fade-in-left">
                 <div class="text-center">
-                    <img src="{{ auth()->user()->avatar_url }}" 
-                         alt="Avatar" 
-                         class="w-24 h-24 rounded-full mx-auto mb-4 object-cover border-4 border-blue-500">
-                    <h2 class="text-xl font-bold">{{ auth()->user()->name }}</h2>
-                    <p class="text-gray-600 text-sm mb-4">{{ auth()->user()->email }}</p>
+                    <div class="relative inline-block animate-rotate-in">
+                        <div class="absolute inset-0 bg-gradient-to-r from-green-600 to-blue-600 rounded-full blur-md opacity-75 animate-pulse"></div>
+                        <img src="{{ auth()->user()->avatar_url }}" 
+                             alt="Avatar" 
+                             class="relative w-24 h-24 rounded-full mx-auto mb-4 object-cover border-4 border-white">
+                    </div>
+                    <h2 class="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 animate-fade-in-up delay-100">{{ auth()->user()->name }}</h2>
+                    <p class="text-gray-600 text-sm mb-4 animate-fade-in-up delay-200">{{ auth()->user()->email }}</p>
                     
                     <div class="flex justify-around py-4 border-t border-b">
-                        <div class="text-center">
-                            <div class="font-bold">{{ auth()->user()->getFriendsCount() }}</div> 
-                        <div class="text-sm text-gray-600">Amis</div>
+                        <div class="text-center animate-fade-in-up delay-300">
+                            <div class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600">{{ auth()->user()->getFriendsCount() }}</div> 
+                            <div class="text-sm text-gray-600">Amis</div>
                         </div>
-                        <div class="text-center">
-                            <div class="font-bold">{{ auth()->user()->posts()->count() }}</div>
+                        <div class="text-center animate-fade-in-up delay-400">
+                            <div class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600">{{ auth()->user()->posts()->count() }}</div>
                             <div class="text-sm text-gray-600">Publications</div>
                         </div>
-                       
                     </div>
                     
-                    <a href="{{ route('profile') }}" class="mt-4 inline-block text-blue-600 hover:text-blue-700">
+                    <a href="{{ route('profile') }}" class="mt-4 inline-flex items-center text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-500 hover:to-blue-500 font-medium transition-all duration-300 animate-fade-in-up delay-500">
                         Voir mon profil <i class="fas fa-arrow-left mr-1"></i>
                     </a>
                 </div>
             </div>
 
             <!-- Suggestions d'amis avec gestion AJAX -->
-         
         </div>
 
         <!-- Colonne du milieu : Fil d'actualité -->
         <div class="lg:col-span-2">
-            <!-- Créer une publication -->
-            <div class="bg-white rounded-lg shadow p-6 mb-6">
+            <!-- Créer une publication avec animation fadeInRight -->
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6 border-t-4 border-transparent border-t-green-600 animate-fade-in-right">
                 <div class="flex items-center mb-4">
-                    <img src="{{ auth()->user()->avatar_url }}" 
-                         alt="Avatar" 
-                         class="w-10 h-10 rounded-full object-cover">
-                    <span class="mr-3 font-medium">{{ auth()->user()->name }}</span>
+                    <div class="p-0.5 rounded-full bg-gradient-to-r from-green-600 to-blue-600 mr-3 animate-scale-in">
+                        <img src="{{ auth()->user()->avatar_url }}" 
+                             alt="Avatar" 
+                             class="w-10 h-10 rounded-full object-cover border-2 border-white">
+                    </div>
+                    <span class="font-medium text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600">{{ auth()->user()->name }}</span>
                 </div>
                 
                 <form action="{{ route('posts.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <textarea name="content" rows="3" 
-                              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none resize-none"
+                              class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none resize-none"
                               placeholder="Quoi de neuf, {{ auth()->user()->name }} ?">{{ old('content') }}</textarea>
                     
                     <!-- Prévisualisation des fichiers -->
@@ -60,7 +63,7 @@
                         <div class="relative inline-block">
                             <img id="image-preview" src="#" alt="Aperçu" class="max-h-40 rounded-lg hidden">
                             <video id="video-preview" controls class="max-h-40 rounded-lg hidden"></video>
-                            <button type="button" id="remove-preview" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600">
+                            <button type="button" id="remove-preview" class="absolute -top-2 -right-2 bg-gradient-to-r from-green-600 to-blue-600 text-white rounded-full w-6 h-6 flex items-center justify-center hover:from-green-700 hover:to-blue-700">
                                 <i class="fas fa-times text-sm"></i>
                             </button>
                         </div>
@@ -69,68 +72,43 @@
                     <div class="flex items-center justify-between mt-4">
                         <div class="flex items-center space-x-4">
                             <!-- Bouton Image -->
-                            <label class="cursor-pointer text-gray-600 hover:text-blue-600 transition">
+                            <label class="cursor-pointer text-gray-600 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600 transition">
                                 <i class="fas fa-image text-xl"></i>
                                 <span class="mr-1 text-sm hidden sm:inline">Photo</span>
                                 <input type="file" name="image" id="image-input" class="hidden" accept="image/*">
                             </label>
                             
                             <!-- Bouton Vidéo -->
-                            <label class="cursor-pointer text-gray-600 hover:text-blue-600 transition">
+                            <label class="cursor-pointer text-gray-600 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600 transition">
                                 <i class="fas fa-video text-xl"></i>
                                 <span class="mr-1 text-sm hidden sm:inline">Vidéo</span>
                                 <input type="file" name="video" id="video-input" class="hidden" accept="video/*">
                             </label>
                             
-                            <!-- Sélecteur de confidentialité -->
-                            <div class="relative" x-data="{ open: false, selected: 'public' }">
-                                <button @click="open = !open" type="button" class="flex items-center text-gray-600 hover:text-blue-600 transition">
-                                    <i class="fas fa-globe text-xl" x-show="selected === 'public'"></i>
-                                    <i class="fas fa-user-friends text-xl" x-show="selected === 'friends'"></i>
-                                    <i class="fas fa-lock text-xl" x-show="selected === 'private'"></i>
-                                    <span class="mr-1 text-sm hidden sm:inline" x-text="selected === 'public' ? 'Public' : (selected === 'friends' ? 'Amis' : 'Privé')"></span>
-                                </button>
-                                <select name="privacy" x-ref="select" class="hidden">
-                                    <option value="public" x-bind:selected="selected === 'public'">Public</option>
-                                    <option value="friends" x-bind:selected="selected === 'friends'">Amis</option>
-                                    <option value="private" x-bind:selected="selected === 'private'">Privé</option>
-                                </select>
-                                <div x-show="open" @click.away="open = false" 
-                                     class="absolute right-0 mt-2 w-40 bg-white rounded-md shadow-lg py-1 z-10">
-                                    <button @click="selected = 'public'; open = false; $refs.select.value = 'public'" type="button" 
-                                            class="block w-full text-right px-4 py-2 text-gray-700 hover:bg-gray-100">
-                                        <i class="fas fa-globe ml-2"></i> Public
-                                    </button>
-                                    <button @click="selected = 'friends'; open = false; $refs.select.value = 'friends'" type="button"
-                                            class="block w-full text-right px-4 py-2 text-gray-700 hover:bg-gray-100">
-                                        <i class="fas fa-user-friends ml-2"></i> Amis
-                                    </button>
-                                    <button @click="selected = 'private'; open = false; $refs.select.value = 'private'" type="button"
-                                            class="block w-full text-right px-4 py-2 text-gray-700 hover:bg-gray-100">
-                                        <i class="fas fa-lock ml-2"></i> Privé
-                                    </button>
-                                </div>
-                            </div>
+                            <!-- Input caché pour la confidentialité (toujours public) -->
+                            <input type="hidden" name="privacy" value="public">
                         </div>
                         
-                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition">
+                        <button type="submit" class="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-6 py-2 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg">
                             Publier
                         </button>
                     </div>
                 </form>
             </div>
 
-            <!-- Liste des publications -->
-            @forelse($posts as $post)
-            <div class="bg-white rounded-lg shadow p-6 mb-6" id="post-{{ $post->id }}">
+            <!-- Liste des publications avec animations en cascade -->
+            @forelse($posts as $index => $post)
+            <div class="bg-white rounded-lg shadow-sm p-6 mb-6 hover:shadow transition-all duration-300 {{ $index == 0 ? 'animate-scale-in' : 'animate-fade-in-up' }} delay-{{ min($index * 100, 800) }}" id="post-{{ $post->id }}">
                 <!-- En-tête du post -->
                 <div class="flex items-center justify-between mb-4">
                     <div class="flex items-center">
-                        <img src="{{ $post->user->avatar_url }}" 
-                             alt="{{ $post->user->name }}" 
-                             class="w-12 h-12 rounded-full object-cover">
-                        <div class="mr-3">
-                            <a href="{{ route('profile', $post->user) }}" class="font-bold hover:text-blue-600">
+                        <div class="p-0.5 rounded-full bg-gradient-to-r from-green-600 to-blue-600 mr-3">
+                            <img src="{{ $post->user->avatar_url }}" 
+                                 alt="{{ $post->user->name }}" 
+                                 class="w-12 h-12 rounded-full object-cover border-2 border-white">
+                        </div>
+                        <div>
+                            <a href="{{ route('profile', $post->user) }}" class="font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-500 hover:to-blue-500 transition-all duration-300">
                                 {{ $post->user->name }}
                             </a>
                             <div class="flex items-center text-xs text-gray-500">
@@ -149,18 +127,18 @@
                     
                     @if($post->user_id == auth()->id())
                     <div class="relative" x-data="{ open: false }">
-                        <button @click="open = !open" class="text-gray-500 hover:text-gray-700">
+                        <button @click="open = !open" class="text-gray-500 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600">
                             <i class="fas fa-ellipsis-h"></i>
                         </button>
                         <div x-show="open" @click.away="open = false" 
-                             class="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10">
-                            <a href="{{ route('posts.edit', $post) }}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100">
+                             class="absolute left-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 border-t-4 border-transparent border-t-green-600">
+                            <a href="{{ route('posts.edit', $post) }}" class="block px-4 py-2 text-gray-700 hover:text-green-600 hover:bg-green-50 transition">
                                 <i class="fas fa-edit ml-2"></i> Modifier
                             </a>
-                            <form action="{{ route('posts.destroy', $post) }}" method="POST">
+                            <form action="{{ route('posts.destroy', $post) }}" method="POST" class="delete-post-form">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="block w-full text-right px-4 py-2 text-red-600 hover:bg-gray-100">
+                                <button type="submit" class="block w-full text-left px-4 py-2 text-red-600 hover:bg-red-50 transition">
                                     <i class="fas fa-trash ml-2"></i> Supprimer
                                 </button>
                             </form>
@@ -207,21 +185,16 @@
                 <div class="flex items-center justify-around py-3">
                     <form action="{{ route('posts.like', $post) }}" method="POST" class="like-form w-1/3">
                         @csrf
-                        <button type="submit" 
-                                class="flex items-center justify-center w-full space-x-2 {{ $post->isLikedBy() ? 'text-blue-600' : 'text-gray-600 hover:text-blue-600' }} transition">
-                            <i class="fas fa-thumbs-up"></i>
-                            <span>J'aime</span>
-                        </button>
+                      <button type="submit" 
+                            class="flex items-center justify-center w-full space-x-2 transition-all duration-300 {{ $post->isLikedBy() ? 'text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600' : 'text-gray-600 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600' }}">
+                        <i class="fas fa-thumbs-up"></i>
+                        <span>J'aime</span>
+                    </button>
                     </form>
-                    
-                    <button class="comment-toggle flex items-center justify-center w-1/3 space-x-2 text-gray-600 hover:text-blue-600 transition">
+                                        
+                    <button class="comment-toggle flex items-center justify-center w-1/3 space-x-2 text-gray-600 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600 transition">
                         <i class="fas fa-comment"></i>
                         <span>Commenter</span>
-                    </button>
-                    
-                    <button class="flex items-center justify-center w-1/3 space-x-2 text-gray-600 hover:text-blue-600 transition">
-                        <i class="fas fa-share"></i>
-                        <span>Partager</span>
                     </button>
                 </div>
 
@@ -231,12 +204,14 @@
                     <div class="space-y-3 mb-4 max-h-60 overflow-y-auto">
                         @forelse($post->comments as $comment)
                         <div class="flex items-start">
-                            <img src="{{ $comment->user->avatar_url }}" 
-                                 alt="{{ $comment->user->name }}" 
-                                 class="w-8 h-8 rounded-full object-cover">
-                            <div class="mr-3 flex-1">
+                            <div class="p-0.5 rounded-full bg-gradient-to-r from-green-600 to-blue-600 mr-3 flex-shrink-0">
+                                <img src="{{ $comment->user->avatar_url }}" 
+                                     alt="{{ $comment->user->name }}" 
+                                     class="w-8 h-8 rounded-full object-cover border-2 border-white">
+                            </div>
+                            <div class="flex-1">
                                 <div class="bg-gray-100 rounded-lg p-3">
-                                    <a href="{{ route('profile', $comment->user) }}" class="font-bold text-sm hover:text-blue-600">
+                                    <a href="{{ route('profile', $comment->user) }}" class="font-bold text-sm text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-500 hover:to-blue-500">
                                         {{ $comment->user->name }}
                                     </a>
                                     <p class="text-gray-800 text-sm mt-1">{{ $comment->content }}</p>
@@ -249,30 +224,37 @@
                         @endforelse
                     </div>
 
-                    <!-- Ajouter un commentaire -->
+                    <!-- Ajouter un commentaire avec bouton -->
                     <form action="{{ route('posts.comment', $post) }}" method="POST" class="comment-form">
                         @csrf
-                        <div class="flex items-center">
-                            <img src="{{ auth()->user()->avatar_url }}" 
-                                 alt="Avatar" 
-                                 class="w-8 h-8 rounded-full object-cover">
-                            <div class="mr-3 flex-1">
+                        <div class="flex items-center gap-2">
+                            <div class="p-0.5 rounded-full bg-gradient-to-r from-green-600 to-blue-600 flex-shrink-0">
+                                <img src="{{ auth()->user()->avatar_url }}" 
+                                    alt="Avatar" 
+                                    class="w-8 h-8 rounded-full object-cover border-2 border-white">
+                            </div>
+                            <div class="flex-1 flex items-center gap-2">
                                 <input type="text" name="content" 
-                                       class="w-full px-4 py-2 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
-                                       placeholder="Écrire un commentaire..."
-                                       autocomplete="off">
+                                    class="flex-1 px-4 py-2 bg-gray-100 rounded-full focus:outline-none focus:ring-2 focus:ring-green-500"
+                                    placeholder="Écrire un commentaire..."
+                                    autocomplete="off">
+                                <button type="submit" 
+                                        class="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg flex-shrink-0">
+                                    Commenter
+                                </button>
                             </div>
                         </div>
                     </form>
                 </div>
             </div>
             @empty
-            <div class="bg-white rounded-lg shadow p-8 text-center">
+            <!-- Message vide avec animation -->
+            <div class="bg-white rounded-lg shadow-sm p-8 text-center border-t-4 border-transparent border-t-green-600 animate-scale-in">
                 <div class="text-gray-400 mb-4">
                     <i class="fas fa-newspaper text-6xl"></i>
                 </div>
-                <h3 class="text-xl font-medium text-gray-700 mb-2">Aucune publication</h3>
-                <p class="text-gray-500">Commencez à publier ou ajoutez des amis pour voir leurs publications</p>
+                <h3 class="text-xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 mb-2 animate-fade-in-up delay-200">Aucune publication</h3>
+                <p class="text-gray-500 animate-fade-in-up delay-400">Commencez à publier ou ajoutez des amis pour voir leurs publications</p>
             </div>
             @endforelse
 
@@ -293,6 +275,65 @@
 
 @push('scripts')
 <script>
+// ===== SUPPRESSION DE PUBLICATION AVEC AJAX =====
+document.addEventListener('submit', function(e) {
+    if (e.target.classList.contains('delete-post-form')) {
+        e.preventDefault();
+        
+        if (!confirm('Êtes-vous sûr de vouloir supprimer cette publication ?')) return;
+        
+        let form = e.target;
+        let button = form.querySelector('button[type="submit"]');
+        let postContainer = form.closest('.bg-white'); // Le conteneur du post
+        
+        // Sauvegarder le texte original
+        let originalText = button.innerHTML;
+        
+        // Désactiver le bouton
+        button.disabled = true;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Suppression...';
+
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new FormData(form)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Animation de suppression
+                postContainer.style.transition = 'all 0.3s ease';
+                postContainer.style.opacity = '0';
+                postContainer.style.transform = 'scale(0.8)';
+                
+                setTimeout(() => {
+                    postContainer.remove();
+                    
+                    // Vérifier s'il reste des posts
+                    let postsContainer = document.querySelector('.posts-container');
+                    if (postsContainer && postsContainer.children.length === 0) {
+                        postsContainer.innerHTML = '<p class="text-gray-500 text-center py-8">Aucune publication pour le moment</p>';
+                    }
+                }, 300);
+            } else {
+                alert('Erreur: ' + data.message);
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur de connexion');
+            button.disabled = false;
+            button.innerHTML = originalText;
+        });
+    }
+});
+
     // ========== PRÉVISUALISATION IMAGE/VIDÉO ==========
     const imageInput = document.getElementById('image-input');
     const videoInput = document.getElementById('video-input');
@@ -350,7 +391,7 @@
 
     // ========== GESTION DES LIKES ET COMMENTAIRES (AJAX) ==========
     document.addEventListener('DOMContentLoaded', function() {
-        // Gestion des likes
+        // Gestion des likes - CORRIGÉ
         document.addEventListener('submit', function(e) {
             if (e.target.classList.contains('like-form')) {
                 e.preventDefault();
@@ -359,26 +400,53 @@
                 let postDiv = form.closest('.bg-white');
                 let likesSpan = postDiv.querySelector('.likes-count');
 
+                // Désactiver le bouton pendant le traitement
+                button.disabled = true;
+                
+                // Changer l'icône temporairement
+                let originalHtml = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
                 fetch(form.action, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json'
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
                     },
                     body: new FormData(form)
                 })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.liked) {
-                        button.classList.remove('text-gray-600', 'hover:text-blue-600');
-                        button.classList.add('text-blue-600');
-                    } else {
-                        button.classList.remove('text-blue-600');
-                        button.classList.add('text-gray-600', 'hover:text-blue-600');
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Erreur réseau');
                     }
-                    likesSpan.textContent = data.count;
+                    return response.json();
                 })
-                .catch(error => console.error('Erreur like:', error));
+                .then(data => {
+                    // Mettre à jour le compteur
+                    likesSpan.textContent = data.count;
+                    
+                    // Mettre à jour le style du bouton
+                    if (data.liked) {
+                        button.classList.remove('text-gray-600', 'hover:text-transparent', 'hover:bg-clip-text', 'hover:bg-gradient-to-r', 'hover:from-green-600', 'hover:to-blue-600');
+                        button.classList.add('text-transparent', 'bg-clip-text', 'bg-gradient-to-r', 'from-green-600', 'to-blue-600');
+                    } else {
+                        button.classList.remove('text-transparent', 'bg-clip-text', 'bg-gradient-to-r', 'from-green-600', 'to-blue-600');
+                        button.classList.add('text-gray-600', 'hover:text-transparent', 'hover:bg-clip-text', 'hover:bg-gradient-to-r', 'hover:from-green-600', 'hover:to-blue-600');
+                    }
+                    
+                    // Remettre le texte original
+                    button.innerHTML = '<i class="fas fa-thumbs-up"></i> <span>J\'aime</span>';
+                })
+                .catch(error => {
+                    console.error('Erreur like:', error);
+                    // Restaurer le bouton en cas d'erreur
+                    button.innerHTML = originalHtml;
+                })
+                .finally(() => {
+                    // Réactiver le bouton
+                    button.disabled = false;
+                });
             }
         });
 
@@ -394,39 +462,83 @@
             }
         });
 
-        // Envoi des commentaires
+        // ===== ENVOI DES COMMENTAIRES AVEC SPINNER, SCROLL AUTO ET ANIMATION =====
         document.addEventListener('submit', function(e) {
             if (e.target.classList.contains('comment-form')) {
                 e.preventDefault();
+                
                 let form = e.target;
                 let input = form.querySelector('input[name="content"]');
+                let button = form.querySelector('button[type="submit"]');
                 let content = input.value.trim();
+                
                 if (!content) return;
 
+                // Sauvegarder le texte original du bouton
+                let originalButtonText = button.innerHTML;
+                
+                // Désactiver le bouton et afficher le spinner
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
+
                 let postDiv = form.closest('.bg-white');
+                let commentsContainer = postDiv.querySelector('.comment-section');
                 let commentsList = postDiv.querySelector('.space-y-3');
                 let commentsCount = postDiv.querySelector('.comments-count');
 
-                fetch(form.action, {
+                // Ouvrir la section des commentaires si elle est fermée
+                if (commentsContainer.classList.contains('hidden')) {
+                    commentsContainer.classList.remove('hidden');
+                }
+
+                // Récupérer l'URL de l'action
+                let actionUrl = form.action;
+
+                fetch(actionUrl, {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                         'Content-Type': 'application/json',
-                        'Accept': 'application/json'
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
                     },
                     body: JSON.stringify({ content: content })
                 })
-                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok) {
+                        return response.json().then(err => {
+                            throw new Error(err.message || 'Erreur serveur');
+                        });
+                    }
+                    return response.json();
+                })
                 .then(data => {
                     if (data.comment) {
-                        // Créer le nouvel élément de commentaire
+                        // Créer le nouvel élément de commentaire avec animation
                         let newComment = document.createElement('div');
-                        newComment.className = 'flex items-start';
+                        newComment.className = 'flex items-start comment-item';
+                        newComment.style.opacity = '0';
+                        newComment.style.transform = 'translateY(20px)';
+                        newComment.style.transition = 'all 0.3s ease';
+
+                        // S'assurer que l'URL de l'avatar est correcte
+                        let avatarUrl = data.comment.user.avatar_url;
+                        
+                        // Si l'avatar est null ou undefined, utiliser un avatar par défaut
+                        if (!avatarUrl) {
+                            avatarUrl = 'https://ui-avatars.com/api/?name=' + encodeURIComponent(data.comment.user.name) + '&color=7F9CF5&background=EBF4FF';
+                        }
+
                         newComment.innerHTML = `
-                            <img src="${data.comment.user.avatar_url}" alt="${data.comment.user.name}" class="w-8 h-8 rounded-full object-cover">
-                            <div class="mr-3 flex-1">
+                            <div class="p-0.5 rounded-full bg-gradient-to-r from-green-600 to-blue-600 mr-3 flex-shrink-0">
+                                <img src="${avatarUrl}" 
+                                     alt="${data.comment.user.name}" 
+                                     class="w-8 h-8 rounded-full object-cover border-2 border-white"
+                                     onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(data.comment.user.name)}&color=7F9CF5&background=EBF4FF'">
+                            </div>
+                            <div class="flex-1">
                                 <div class="bg-gray-100 rounded-lg p-3">
-                                    <a href="/profile/${data.comment.user.id}" class="font-bold text-sm hover:text-blue-600">${data.comment.user.name}</a>
+                                    <a href="/profile/${data.comment.user.id}" class="font-bold text-sm text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-500 hover:to-blue-500">${data.comment.user.name}</a>
                                     <p class="text-gray-800 text-sm mt-1">${data.comment.content}</p>
                                 </div>
                                 <p class="text-xs text-gray-500 mt-1">À l'instant</p>
@@ -437,19 +549,48 @@
                         if (commentsList.children.length === 1 && commentsList.children[0].tagName === 'P') {
                             commentsList.innerHTML = '';
                         }
+                        
+                        // Ajouter le nouveau commentaire
                         commentsList.appendChild(newComment);
-                        commentsCount.textContent = parseInt(commentsCount.textContent) + 1;
+                        
+                        // Animation d'apparition
+                        setTimeout(() => {
+                            newComment.style.opacity = '1';
+                            newComment.style.transform = 'translateY(0)';
+                        }, 10);
+                        
+                        // Scroller automatiquement vers le bas avec animation
+                        setTimeout(() => {
+                            commentsList.scrollTo({
+                                top: commentsList.scrollHeight,
+                                behavior: 'smooth'
+                            });
+                        }, 100);
+                        
+                        // Mettre à jour le compteur
+                        let currentCount = parseInt(commentsCount.textContent) || 0;
+                        commentsCount.textContent = currentCount + 1;
+                        
+                        // Vider l'input
                         input.value = '';
                     }
                 })
-                .catch(error => console.error('Erreur commentaire:', error));
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    alert('Erreur: ' + error.message);
+                })
+                .finally(() => {
+                    // Réactiver le bouton et remettre le texte original
+                    button.disabled = false;
+                    button.innerHTML = originalButtonText;
+                    input.focus();
+                });
             }
         });
     });
 
-    // ========== GESTION DES DEMANDES D'AMIS (AJAX) - VERSION FINALE ==========
+    // ========== GESTION DES DEMANDES D'AMIS (AJAX) ==========
     document.addEventListener('DOMContentLoaded', function() {
-        // Récupérer le token CSRF une seule fois
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
         
         // Ajouter un ami
@@ -463,11 +604,9 @@
                 let actionDiv = btn.closest('.friend-action');
                 let userId = actionDiv.dataset.userId;
 
-                // Désactiver le bouton
                 btn.disabled = true;
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
 
-                // Construire la requête avec le bon token
                 fetch(`/friends/${userId}/add`, {
                     method: 'POST',
                     headers: {
@@ -486,7 +625,6 @@
                 })
                 .then(data => {
                     if (data.success) {
-                        // Remplacer par un bouton d'annulation
                         actionDiv.innerHTML = `
                             <button class="cancel-request-btn text-yellow-600 hover:text-yellow-700 text-sm" title="Annuler la demande">
                                 <i class="fas fa-times"></i> Annuler
@@ -518,11 +656,9 @@
                 let actionDiv = btn.closest('.friend-action');
                 let userId = actionDiv.dataset.userId;
 
-                // Désactiver le bouton
                 btn.disabled = true;
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Annulation...';
 
-                // Construire la requête avec le bon token
                 fetch(`/friends/${userId}/reject`, {
                     method: 'POST',
                     headers: {
@@ -541,7 +677,6 @@
                 })
                 .then(data => {
                     if (data.success) {
-                        // Remplacer par le bouton d'ajout
                         actionDiv.innerHTML = `
                             <button class="add-friend-btn text-blue-600 hover:text-blue-700 text-sm" title="Ajouter en ami">
                                 <i class="fas fa-user-plus"></i> Ajouter
@@ -588,23 +723,208 @@
     #imageModal {
         transition: opacity 0.3s ease;
     }
+    
     #preview-container {
         animation: slideDown 0.3s ease;
     }
-    @keyframes slideDown {
-        from { opacity: 0; transform: translateY(-10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    input[type="file"] { display: none; }
-    .max-h-60::-webkit-scrollbar { width: 6px; }
-    .max-h-60::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
-    .max-h-60::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
-    .max-h-60::-webkit-scrollbar-thumb:hover { background: #555; }
     
-    /* Styles pour les boutons désactivés */
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .post-container {
+        transition: all 0.3s ease;
+    }
+    
+    input[type="file"] {
+        display: none;
+    }
+    
+    .max-h-60::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .max-h-60::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    .max-h-60::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+    
+    .max-h-60::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+    
+    /* Animation pour les commentaires */
+    .comment-item {
+        transition: all 0.3s ease;
+    }
+    
+    /* Scroll en douceur */
+    .space-y-3 {
+        scroll-behavior: smooth;
+    }
+    
     button:disabled {
         opacity: 0.6;
         cursor: not-allowed;
     }
+    
+    /* Style pour les avatars */
+    .rounded-full {
+        border-radius: 9999px;
+    }
+    
+    .object-cover {
+        object-fit: cover;
+    }
+
+    /* Classes de dégradé personnalisées */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+    }
+
+    .text-gradient-primary {
+        background: linear-gradient(135deg, #10b981 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* ===== NOUVELLES ANIMATIONS ===== */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes fadeInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes scaleIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes rotateIn {
+        from {
+            opacity: 0;
+            transform: rotate(-5deg) scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: rotate(0) scale(1);
+        }
+    }
+
+    /* Classes d'animation */
+    .animate-fade-in-up {
+        animation: fadeInUp 0.8s ease-out forwards;
+    }
+
+    .animate-fade-in-left {
+        animation: fadeInLeft 0.8s ease-out forwards;
+    }
+
+    .animate-fade-in-right {
+        animation: fadeInRight 0.8s ease-out forwards;
+    }
+
+    .animate-scale-in {
+        animation: scaleIn 0.6s ease-out forwards;
+    }
+
+    .animate-rotate-in {
+        animation: rotateIn 0.7s ease-out forwards;
+    }
+
+    /* Délais d'animation */
+    .delay-100 {
+        animation-delay: 0.1s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .delay-200 {
+        animation-delay: 0.2s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .delay-300 {
+        animation-delay: 0.3s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .delay-400 {
+        animation-delay: 0.4s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .delay-500 {
+        animation-delay: 0.5s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .delay-600 {
+        animation-delay: 0.6s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .delay-700 {
+        animation-delay: 0.7s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
+
+    .delay-800 {
+        animation-delay: 0.8s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+    }
 </style>
-@endpush donnez moi tous le ficier home corriger
+@endpush

@@ -13,61 +13,47 @@ class ProfileController extends Controller
     /**
      * Affiche le profil d'un utilisateur
      */
-    /**
- * Affiche le profil d'un utilisateur
- */
-public function show($user = null)
-{
-    $user = $user ? User::findOrFail($user) : auth()->user();
-    
-    // Vérifier si l'utilisateur connecté peut voir les posts de ce profil
-    $isFriend = false;
-    if (auth()->id() != $user->id) {
-        $isFriend = Friend::areFriends(auth()->id(), $user->id);
-    }
-    
-    // Récupérer les posts selon les règles de confidentialité
-    $postsQuery = Post::where('user_id', $user->id)
-        ->with(['likes', 'comments.user']);
-    
-    // Si ce n'est pas le propriétaire du profil
-    if (auth()->id() != $user->id) {
-        $postsQuery->where(function($query) use ($isFriend) {
-            // Posts publics : tout le monde peut les voir
-            $query->where('privacy', 'public');
-            
-            // Posts "amis" : seulement si on est ami
-            if ($isFriend) {
-                $query->orWhere('privacy', 'friends');
-            }
-            // Les posts "privés" ne sont pas inclus
-        });
-    }
-    // Si c'est le propriétaire, il voit tous ses posts
-    
-    $posts = $postsQuery->latest()->paginate(10);
-    
-    // Compter les amis
-    $friendsCount = $user->getFriendsCount();
-    
-    // Vérifier les relations (pour les boutons d'action)
-    $sentRequest = null;
-    $receivedRequest = null;
-    
-    if (auth()->id() != $user->id) {
-        $sentRequest = Friend::where('user_id', auth()->id())
-            ->where('friend_id', $user->id)
-            ->where('status', 'pending')
-            ->first();
+    public function show($user = null)
+    {
+        $user = $user ? User::findOrFail($user) : auth()->user();
         
-        $receivedRequest = Friend::where('user_id', $user->id)
-            ->where('friend_id', auth()->id())
-            ->where('status', 'pending')
-            ->first();
+        // Récupérer les posts de l'utilisateur
+        $posts = Post::where('user_id', $user->id)
+            ->with(['likes', 'comments.user'])
+            ->latest()
+            ->paginate(10);
+        
+        // Compter les amis
+        $friendsCount = Friend::where(function($q) use ($user) {
+                $q->where('user_id', $user->id)
+                  ->orWhere('friend_id', $user->id);
+            })->where('status', 'accepted')
+            ->count();
+        
+        // Vérifier les relations
+        $isFriend = false;
+        $sentRequest = null;
+        $receivedRequest = null;
+        
+        if (auth()->id() != $user->id) {
+            // Vérifier si c'est un ami
+            $isFriend = Friend::areFriends(auth()->id(), $user->id);
+            
+            // Vérifier les demandes envoyées
+            $sentRequest = Friend::where('user_id', auth()->id())
+                ->where('friend_id', $user->id)
+                ->where('status', 'pending')
+                ->first();
+            
+            // Vérifier les demandes reçues
+            $receivedRequest = Friend::where('user_id', $user->id)
+                ->where('friend_id', auth()->id())
+                ->where('status', 'pending')
+                ->first();
+        }
+        
+        return view('profile', compact('user', 'posts', 'friendsCount', 'isFriend', 'sentRequest', 'receivedRequest'));
     }
-    
-    return view('profile', compact('user', 'posts', 'friendsCount', 'isFriend', 'sentRequest', 'receivedRequest'));
-}
 
     /**
      * Affiche le formulaire d'édition du profil

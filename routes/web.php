@@ -66,6 +66,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat/{conversation}/send', [ChatController::class, 'send'])->name('chat.send');
     Route::get('/chat/{user}/start', [ChatController::class, 'start'])->name('chat.start');
     Route::get('/chat/{conversation}/messages', [ChatController::class, 'getNewMessages'])->name('chat.messages');
+    Route::get('/chat/{conversation}/load', [ChatController::class, 'load'])->name('chat.load');
+    Route::post('/chat/{conversation}/mark-seen', [ChatController::class, 'markSeen'])->name('chat.mark-seen');
     
 
     // Recherche

@@ -4,19 +4,19 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="bg-white rounded-lg shadow-sm overflow-hidden first-load-animate" data-animation="fadeInUp">
         <!-- Header avec onglets -->
         <div class="border-b border-gray-200">
             <div class="flex">
                 <a href="{{ route('friends') }}" 
-                   class="px-6 py-4 text-blue-600 border-b-2 border-blue-600 font-medium">
+                   class="px-6 py-4 text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 border-b-2 border-green-600 font-medium transition-all duration-300 hover:from-green-500 hover:to-blue-500">
                     Mes amis
                 </a>
                 <a href="{{ route('friends.requests') }}" 
-                   class="px-6 py-4 text-gray-500 hover:text-gray-700 font-medium">
+                   class="px-6 py-4 text-gray-500 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600 font-medium transition-all duration-300">
                     Demandes reçues
                     @if(auth()->user()->friendRequests()->count() > 0)
-                        <span class="ml-2 bg-red-500 text-white text-xs rounded-full px-2 py-1">
+                        <span class="ml-2 bg-gradient-to-r from-green-500 to-blue-500 text-white text-xs rounded-full px-2 py-1 shadow-md">
                             {{ auth()->user()->friendRequests()->count() }}
                         </span>
                     @endif
@@ -26,18 +26,23 @@
 
         <!-- Contenu principal -->
         <div class="p-6">
-            <h1 class="text-2xl font-bold mb-6">Mes amis ({{ $friends->total() }})</h1>
+            <h1 class="text-2xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 first-load-animate" data-animation="fadeInLeft">Mes amis ({{ $friends->total() }})</h1>
             
             <!-- Liste des amis -->
             <div id="friends-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-                @forelse($friends as $friend)
-                    <div class="friend-card border rounded-lg p-4 hover:shadow-md transition" data-id="{{ $friend->id }}">
+                @forelse($friends as $index => $friend)
+                    <div class="friend-card border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all duration-300 transform hover:scale-105 first-load-animate" 
+                         data-animation="fadeInUp" 
+                         style="animation-delay: {{ $index * 0.1 }}s"
+                         data-id="{{ $friend->id }}">
                         <div class="flex items-center">
-                            <img src="{{ $friend->avatar_url }}" 
-                                 alt="{{ $friend->name }}" 
-                                 class="w-16 h-16 rounded-full object-cover">
+                            <div class="p-0.5 rounded-full bg-gradient-to-r from-green-600 to-blue-600">
+                                <img src="{{ $friend->avatar_url }}" 
+                                     alt="{{ $friend->name }}" 
+                                     class="w-16 h-16 rounded-full object-cover border-2 border-white">
+                            </div>
                             <div class="ml-4 flex-1">
-                                <a href="{{ route('profile', $friend) }}" class="font-bold hover:text-blue-600">
+                                <a href="{{ route('profile', $friend) }}" class="font-bold text-gray-800 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600 transition-all duration-300">
                                     {{ $friend->name }}
                                 </a>
                                 <p class="text-sm text-gray-500">Ami</p>
@@ -46,51 +51,54 @@
                         
                         <div class="mt-4 flex justify-between">
                             <a href="{{ route('chat.start', $friend) }}" 
-                               class="text-blue-600 hover:text-blue-700 text-sm">
-                                <i class="fas fa-comment mr-1"></i> Message
+                               class="text-gray-600 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600 text-sm transition-all duration-300 flex items-center">
+                                <span class="mr-1 text-green-600">💬</span> Message
                             </a>
                             
-                            <button class="remove-friend-btn text-red-600 hover:text-red-700 text-sm"
+                            <button class="remove-friend-btn text-gray-600 hover:text-red-600 text-sm transition-all duration-300 flex items-center"
                                     data-user-id="{{ $friend->id }}">
-                                <i class="fas fa-user-minus mr-1"></i> Supprimer
+                                <span class="mr-1">🗑️</span> Supprimer
                             </button>
                         </div>
                     </div>
                 @empty
-                    <div class="col-span-full text-center py-12">
-                        <div class="text-gray-400 mb-4">
-                            <i class="fas fa-user-friends text-6xl"></i>
-                        </div>
-                        <h3 class="text-xl font-medium text-gray-700 mb-2">Aucun ami pour le moment</h3>
+                    <div class="col-span-full text-center py-12 first-load-animate" data-animation="scaleIn">
+                        <div class="text-gray-400 mb-4 text-6xl animate-float">👥</div>
+                        <h3 class="text-xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 mb-2">Aucun ami pour le moment</h3>
                         <p class="text-gray-500 mb-6">Commencez à ajouter des amis pour voir leur contenu</p>
                     </div>
                 @endforelse
             </div>
             
-            <!-- Pagination des amis -->
+            <!-- Pagination -->
             @if($friends->hasPages())
                 <div class="mt-6 mb-8">
                     {{ $friends->links() }}
                 </div>
             @endif
 
-            <!-- SECTION SUGGESTIONS D'AMIS -->
+            <!-- Suggestions d'amis -->
             @if(isset($suggestedFriends) && $suggestedFriends->count() > 0)
-            <div class="mt-8 pt-8 border-t border-gray-200">
-                <h2 class="text-xl font-bold mb-6 flex items-center">
-                    <i class="fas fa-user-friends text-blue-600 mr-2"></i>
+            <div class="mt-8 pt-8 border-t border-gray-200 first-load-animate" data-animation="fadeInUp">
+                <h2 class="text-xl font-bold mb-6 flex items-center text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600">
+                    <span class="mr-2 text-green-600">👥</span>
                     Suggestions d'amis
                 </h2>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="suggestions-container">
-                    @foreach($suggestedFriends as $suggested)
-                    <div class="suggest-card border rounded-lg p-4 hover:shadow-md transition" id="suggest-{{ $suggested->id }}">
+                    @foreach($suggestedFriends as $index => $suggested)
+                    <div class="suggest-card border border-gray-200 rounded-lg p-4 hover:shadow-lg transition-all duration-300 transform hover:scale-105 first-load-animate" 
+                         data-animation="fadeInUp" 
+                         style="animation-delay: {{ $index * 0.1 }}s"
+                         id="suggest-{{ $suggested->id }}">
                         <div class="flex items-center">
-                            <img src="{{ $suggested->avatar_url }}" 
-                                 alt="{{ $suggested->name }}" 
-                                 class="w-16 h-16 rounded-full object-cover">
+                            <div class="p-0.5 rounded-full bg-gradient-to-r from-green-600 to-blue-600">
+                                <img src="{{ $suggested->avatar_url }}" 
+                                     alt="{{ $suggested->name }}" 
+                                     class="w-16 h-16 rounded-full object-cover border-2 border-white">
+                            </div>
                             <div class="ml-4 flex-1">
-                                <a href="{{ route('profile', $suggested) }}" class="font-bold hover:text-blue-600">
+                                <a href="{{ route('profile', $suggested) }}" class="font-bold text-gray-800 hover:text-transparent hover:bg-clip-text hover:bg-gradient-to-r hover:from-green-600 hover:to-blue-600 transition-all duration-300">
                                     {{ $suggested->name }}
                                 </a>
                                 <p class="text-sm text-gray-500">{{ $suggested->friends()->count() }} amis communs</p>
@@ -111,38 +119,35 @@
                                 @endphp
                                 
                                 @if($sentRequest)
-                                    <!-- Demande déjà envoyée -->
                                     <div class="text-center">
-                                        <span class="inline-block bg-yellow-100 text-yellow-800 px-4 py-2 rounded-lg text-sm w-full">
-                                            <i class="fas fa-clock mr-1"></i> En attente
+                                        <span class="inline-block bg-gradient-to-r from-yellow-400 to-yellow-500 text-white px-4 py-2 rounded-lg text-sm w-full shadow-md">
+                                            <span class="mr-1 animate-pulse">⏳</span> En attente
                                         </span>
-                                        <button class="cancel-suggest-btn text-red-600 hover:text-red-700 text-xs mt-2 w-full"
+                                        <button class="cancel-suggest-btn text-red-600 hover:text-red-700 text-xs mt-2 w-full transition-all duration-300 hover:scale-105"
                                                 data-user-id="{{ $suggested->id }}">
-                                            <i class="fas fa-times mr-1"></i> Annuler la demande
+                                            <span class="mr-1">✕</span> Annuler
                                         </button>
                                     </div>
                                 @elseif($receivedRequest)
-                                    <!-- Demande reçue -->
                                     <div class="text-center">
-                                        <span class="inline-block bg-blue-100 text-blue-800 px-4 py-2 rounded-lg text-sm w-full">
-                                            <i class="fas fa-user-plus mr-1"></i> Demande reçue
+                                        <span class="inline-block bg-gradient-to-r from-blue-400 to-blue-500 text-white px-4 py-2 rounded-lg text-sm w-full shadow-md">
+                                            <span class="mr-1">📨</span> Demande reçue
                                         </span>
                                         <div class="flex space-x-2 mt-2">
-                                            <button class="accept-request-btn bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-xs flex-1"
+                                            <button class="accept-request-btn bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white px-3 py-1 rounded text-xs flex-1 transition-all duration-300 transform hover:scale-105 shadow-md"
                                                     data-user-id="{{ $suggested->id }}">
-                                                Accepter
+                                                ✓ Accepter
                                             </button>
-                                            <button class="reject-request-btn bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs flex-1"
+                                            <button class="reject-request-btn bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white px-3 py-1 rounded text-xs flex-1 transition-all duration-300 transform hover:scale-105 shadow-md"
                                                     data-user-id="{{ $suggested->id }}">
-                                                Refuser
+                                                ✕ Refuser
                                             </button>
                                         </div>
                                     </div>
                                 @else
-                                    <!-- Aucune relation -->
-                                    <button class="add-suggest-btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm w-full transition"
+                                    <button class="add-suggest-btn bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white px-4 py-2 rounded-lg text-sm w-full transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
                                             data-user-id="{{ $suggested->id }}">
-                                        <i class="fas fa-user-plus mr-1"></i> Ajouter en ami
+                                        <span class="mr-1">➕</span> Ajouter
                                     </button>
                                 @endif
                             </div>
@@ -160,9 +165,12 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        // Animer les éléments au premier chargement
+        animateFirstLoad();
+        
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
         
-        // ===== SUPPRIMER UN AMI =====
+        // Supprimer un ami
         document.querySelectorAll('.remove-friend-btn').forEach(button => {
             button.addEventListener('click', function(e) {
                 e.preventDefault();
@@ -174,7 +182,7 @@
                 const originalText = this.innerHTML;
                 
                 this.disabled = true;
-                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                this.innerHTML = '<span class="mr-1 animate-spin inline-block">⏳</span>';
                 
                 fetch(`/friends/${userId}/remove`, {
                     method: 'DELETE',
@@ -194,15 +202,12 @@
                         setTimeout(() => {
                             friendCard.remove();
                             
-                            // Vérifier s'il reste des amis
                             const container = document.getElementById('friends-container');
                             if (container.children.length === 0) {
                                 container.innerHTML = `
                                     <div class="col-span-full text-center py-12">
-                                        <div class="text-gray-400 mb-4">
-                                            <i class="fas fa-user-friends text-6xl"></i>
-                                        </div>
-                                        <h3 class="text-xl font-medium text-gray-700 mb-2">Aucun ami pour le moment</h3>
+                                        <div class="text-gray-400 mb-4 text-6xl">👥</div>
+                                        <h3 class="text-xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-blue-600 mb-2">Aucun ami pour le moment</h3>
                                         <p class="text-gray-500 mb-6">Commencez à ajouter des amis pour voir leur contenu</p>
                                     </div>
                                 `;
@@ -223,11 +228,10 @@
             });
         });
         
-        // ===== GESTION DES SUGGESTIONS D'AMIS =====
-        // Utiliser la délégation d'événements pour capturer tous les clics
+        // Gestion des suggestions
         document.addEventListener('click', function(e) {
             
-            // === AJOUTER UN AMI ===
+            // Ajouter un ami
             if (e.target.closest('.add-suggest-btn')) {
                 e.preventDefault();
                 const btn = e.target.closest('.add-suggest-btn');
@@ -236,7 +240,7 @@
                 const originalText = btn.innerHTML;
                 
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Envoi...';
+                btn.innerHTML = '<span class="mr-1 animate-spin inline-block">⏳</span> Envoi...';
                 
                 fetch(`/friends/${userId}/add`, {
                     method: 'POST',
@@ -249,15 +253,14 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Remplacer par le statut "En attente" + bouton annuler
                         actionDiv.innerHTML = `
                             <div class="text-center">
-                                <span class="inline-block bg-yellow-100 text-yellow-800 px-4 py-2 rounded-lg text-sm w-full">
-                                    <i class="fas fa-clock mr-1"></i> En attente
+                                <span class="inline-block bg-gradient-to-r from-yellow-400 to-yellow-500 text-white px-4 py-2 rounded-lg text-sm w-full shadow-md">
+                                    <span class="mr-1 animate-pulse">⏳</span> En attente
                                 </span>
-                                <button class="cancel-suggest-btn text-red-600 hover:text-red-700 text-xs mt-2 w-full"
+                                <button class="cancel-suggest-btn text-red-600 hover:text-red-700 text-xs mt-2 w-full transition-all duration-300 hover:scale-105"
                                         data-user-id="${userId}">
-                                    <i class="fas fa-times mr-1"></i> Annuler la demande
+                                    <span class="mr-1">✕</span> Annuler
                                 </button>
                             </div>
                         `;
@@ -275,7 +278,7 @@
                 });
             }
             
-            // === ANNULER UNE DEMANDE ===
+            // Annuler une demande
             if (e.target.closest('.cancel-suggest-btn')) {
                 e.preventDefault();
                 const btn = e.target.closest('.cancel-suggest-btn');
@@ -284,7 +287,7 @@
                 const originalText = btn.innerHTML;
                 
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Annulation...';
+                btn.innerHTML = '<span class="mr-1 animate-spin inline-block">⏳</span> Annulation...';
                 
                 fetch(`/friends/${userId}/reject`, {
                     method: 'POST',
@@ -297,11 +300,10 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Remplacer par le bouton d'ajout
                         actionDiv.innerHTML = `
-                            <button class="add-suggest-btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm w-full transition"
+                            <button class="add-suggest-btn bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white px-4 py-2 rounded-lg text-sm w-full transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
                                     data-user-id="${userId}">
-                                <i class="fas fa-user-plus mr-1"></i> Ajouter en ami
+                                <span class="mr-1">➕</span> Ajouter
                             </button>
                         `;
                     } else {
@@ -318,7 +320,7 @@
                 });
             }
             
-            // === ACCEPTER UNE DEMANDE ===
+            // Accepter une demande
             if (e.target.closest('.accept-request-btn')) {
                 e.preventDefault();
                 const btn = e.target.closest('.accept-request-btn');
@@ -328,7 +330,7 @@
                 const originalText = btn.innerHTML;
                 
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                btn.innerHTML = '<span class="mr-1 animate-spin inline-block">⏳</span>';
                 
                 fetch(`/friends/${userId}/accept`, {
                     method: 'POST',
@@ -341,7 +343,6 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Faire disparaître la suggestion avec animation
                         suggestCard.style.transition = 'all 0.3s ease';
                         suggestCard.style.opacity = '0';
                         suggestCard.style.transform = 'scale(0.8)';
@@ -349,7 +350,6 @@
                         setTimeout(() => {
                             suggestCard.remove();
                             
-                            // Vérifier s'il reste des suggestions
                             const container = document.getElementById('suggestions-container');
                             if (container && container.children.length === 0) {
                                 container.innerHTML = '<p class="text-gray-500 text-center py-4">Aucune suggestion pour le moment</p>';
@@ -369,7 +369,7 @@
                 });
             }
             
-            // === REFUSER UNE DEMANDE ===
+            // Refuser une demande
             if (e.target.closest('.reject-request-btn')) {
                 e.preventDefault();
                 const btn = e.target.closest('.reject-request-btn');
@@ -378,7 +378,7 @@
                 const originalText = btn.innerHTML;
                 
                 btn.disabled = true;
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                btn.innerHTML = '<span class="mr-1 animate-spin inline-block">⏳</span>';
                 
                 fetch(`/friends/${userId}/reject`, {
                     method: 'POST',
@@ -391,11 +391,10 @@
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
-                        // Remplacer par le bouton d'ajout
                         actionDiv.innerHTML = `
-                            <button class="add-suggest-btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm w-full transition"
+                            <button class="add-suggest-btn bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white px-4 py-2 rounded-lg text-sm w-full transition-all duration-300 transform hover:scale-105 shadow-md hover:shadow-lg"
                                     data-user-id="${userId}">
-                                <i class="fas fa-user-plus mr-1"></i> Ajouter en ami
+                                <span class="mr-1">➕</span> Ajouter
                             </button>
                         `;
                     } else {
@@ -412,6 +411,120 @@
                 });
             }
         });
+        
+        function animateFirstLoad() {
+            const elements = document.querySelectorAll('.first-load-animate');
+            elements.forEach((el, index) => {
+                const animation = el.dataset.animation || 'fadeInUp';
+                el.style.animation = `${animation} 0.6s ease-out forwards`;
+                if (!el.style.animationDelay) {
+                    el.style.animationDelay = `${index * 0.1}s`;
+                }
+            });
+        }
     });
 </script>
+
+<style>
+    /* Animations - uniquement au premier chargement */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes fadeInRight {
+        from {
+            opacity: 0;
+            transform: translateX(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes scaleIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    @keyframes float {
+        0% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+        100% {
+            transform: translateY(0px);
+        }
+    }
+
+    /* Classes d'animation */
+    .first-load-animate {
+        opacity: 0;
+    }
+
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    .animate-fade-in-left {
+        animation: fadeInLeft 0.6s ease-out forwards;
+    }
+
+    .animate-fade-in-right {
+        animation: fadeInRight 0.6s ease-out forwards;
+    }
+
+    .animate-scale-in {
+        animation: scaleIn 0.6s ease-out forwards;
+    }
+
+    .animate-float {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    /* Effets de survol */
+    .hover\:scale-105:hover {
+        transform: scale(1.05);
+    }
+
+    .hover\:shadow-lg:hover {
+        box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.2), 0 8px 10px -6px rgba(59, 130, 246, 0.2);
+    }
+
+    /* Délais d'animation */
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    .delay-500 { animation-delay: 0.5s; }
+    .delay-600 { animation-delay: 0.6s; }
+    .delay-700 { animation-delay: 0.7s; }
+    .delay-800 { animation-delay: 0.8s; }
+</style>
 @endpush

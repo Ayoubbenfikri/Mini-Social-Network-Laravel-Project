@@ -30,6 +30,50 @@ class ChatController extends Controller
         return view('chat', compact('conversations'));
     }
 
+
+/**
+ * Charge une conversation en AJAX
+ */
+public function load(Conversation $conversation)
+{
+    if (!$conversation->participants()->where('user_id', auth()->id())->exists()) {
+        return response()->json(['success' => false, 'message' => 'Non autorisé'], 403);
+    }
+    
+    $messages = $conversation->messages()
+        ->with('user')
+        ->orderBy('created_at', 'asc')
+        ->paginate(50);
+    
+    $other = $conversation->participants->where('id', '!=', auth()->id())->first();
+    
+    $html = view('partials.chat-content', compact('conversation', 'messages', 'other'))->render();
+    
+    return response()->json([
+        'success' => true,
+        'html' => $html,
+        'conversation_id' => $conversation->id
+    ]);
+}
+
+/**
+ * Marque les messages comme lus
+ */
+public function markSeen(Conversation $conversation)
+{
+    if (!$conversation->participants()->where('user_id', auth()->id())->exists()) {
+        return response()->json(['success'->false], 403);
+    }
+    
+    Message::where('conversation_id', $conversation->id)
+        ->where('user_id', '!=', auth()->id())
+        ->where('is_seen', false)
+        ->update(['is_seen' => true]);
+    
+    return response()->json(['success' => true]);
+}
+
+
     /**
      * Marque tous les messages d'une conversation comme lus
      */
